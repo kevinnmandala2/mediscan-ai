@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediScan AI — Health Triage Assistant</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+    <div class="bg-glow glow-3"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo-icon">🩺</span>
+            <span class="logo-text">MediScan<span class="accent">AI</span></span>
+        </div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#demo">Demo</a>
+            <a href="#agents">Agents</a>
+            <a href="#architecture">Architecture</a>
+            <a href="https://platform.xiaomimimo.com" target="_blank" class="btn-nav">MiMo API ↗</a>
+        </div>
+        <button class="mobile-menu" onclick="toggleMenu()">☰</button>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">Powered by Xiaomi MiMo V2.5 Multimodal AI</div>
+            <h1>AI-Powered Health<br><span class="gradient-text">Triage & Diagnosis</span></h1>
+            <p class="hero-desc">Multi-agent medical analysis system using MiMo's multimodal vision, deep reasoning, and voice synthesis. Upload a photo, describe symptoms, get instant AI-powered triage assessment.</p>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-val">4</span>
+                    <span class="stat-label">AI Agents</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-val">3</span>
+                    <span class="stat-label">MiMo Models</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-val">&lt;30s</span>
+                    <span class="stat-label">Analysis Time</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-val">12</span>
+                    <span class="stat-label">Specialties</span>
+                </div>
+            </div>
+            <div class="hero-cta">
+                <a href="#demo" class="btn-primary">Try Demo →</a>
+                <a href="#architecture" class="btn-outline">View Architecture</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo" class="demo-section">
+        <div class="section-header">
+            <span class="section-badge">Live Demo</span>
+            <h2>Health Triage Analysis</h2>
+            <p>Upload a medical image and describe symptoms for AI-powered triage assessment</p>
+        </div>
+
+        <div class="demo-container">
+            <!-- Input Panel -->
+            <div class="input-panel">
+                <div class="panel-header">
+                    <span class="panel-icon">📋</span>
+                    <h3>Patient Input</h3>
+                </div>
+
+                <!-- Image Upload -->
+                <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                    <input type="file" id="fileInput" accept="image/*" hidden onchange="handleImageUpload(event)">
+                    <div class="upload-content" id="uploadContent">
+                        <div class="upload-icon">📸</div>
+                        <p class="upload-text">Drop medical image here or click to upload</p>
+                        <p class="upload-hint">Skin conditions, wounds, rashes, X-rays, etc.</p>
+                    </div>
+                    <img id="previewImage" class="preview-img hidden" alt="Uploaded medical image">
+                </div>
+
+                <!-- Symptom Input -->
+                <div class="form-group">
+                    <label>🩺 Describe Symptoms</label>
+                    <textarea id="symptomInput" placeholder="e.g., Red rash on left forearm for 3 days, slightly itchy, no fever, no known allergies..." rows="4"></textarea>
+                </div>
+
+                <!-- Patient Info -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>👤 Age</label>
+                        <input type="number" id="ageInput" placeholder="25" min="1" max="120">
+                    </div>
+                    <div class="form-group">
+                        <label>⚧ Gender</label>
+                        <select id="genderInput">
+                            <option value="">Select</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>⏱ Duration</label>
+                        <select id="durationInput">
+                            <option value="">Select</option>
+                            <option value="hours">Hours</option>
+                            <option value="days">Days</option>
+                            <option value="weeks">Weeks</option>
+                            <option value="months">Months</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Medical History -->
+                <div class="form-group">
+                    <label>📋 Medical History (optional)</label>
+                    <input type="text" id="historyInput" placeholder="Diabetes, hypertension, allergies...">
+                </div>
+
+                <!-- Analyze Button -->
+                <button class="btn-analyze" id="analyzeBtn" onclick="runAnalysis()">
+                    <span class="btn-icon">🔬</span>
+                    <span>Run Multi-Agent Analysis</span>
+                </button>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="results-panel" id="resultsPanel">
+                <div class="panel-header">
+                    <span class="panel-icon">📊</span>
+                    <h3>Analysis Results</h3>
+                    <span class="agent-status" id="agentStatus">Ready</span>
+                </div>
+
+                <!-- Pipeline Progress -->
+                <div class="pipeline" id="pipeline">
+                    <div class="pipeline-step" id="step-vision">
+                        <div class="step-icon">👁️</div>
+                        <div class="step-info">
+                            <span class="step-name">Vision Analysis</span>
+                            <span class="step-model">mimo-v2.5</span>
+                        </div>
+                        <div class="step-status">⏳</div>
+                    </div>
+                    <div class="pipeline-connector"></div>
+                    <div class="pipeline-step" id="step-diagnosis">
+                        <div class="step-icon">🧠</div>
+                        <div class="step-info">
+                            <span class="step-name">Diagnostic Reasoning</span>
+                            <span class="step-model">mimo-v2.5-pro</span>
+                        </div>
+                        <div class="step-status">⏳</div>
+                    </div>
+                    <div class="pipeline-connector"></div>
+                    <div class="pipeline-step" id="step-triage">
+                        <div class="step-icon">🏥</div>
+                        <div class="step-info">
+                            <span class="step-name">Triage & Routing</span>
+                            <span class="step-model">mimo-v2.5-pro</span>
+                        </div>
+                        <div class="step-status">⏳</div>
+                    </div>
+                    <div class="pipeline-connector"></div>
+                    <div class="pipeline-step" id="step-voice">
+                        <div class="step-icon">🎙️</div>
+                        <div class="step-info">
+                            <span class="step-name">Voice Briefing</span>
+                            <span class="step-model">mimo-v2.5-tts</span>
+                        </div>
+                        <div class="step-status">⏳</div>
+                    </div>
+                </div>
+
+                <!-- Results Content -->
+                <div class="results-content" id="resultsContent">
+                    <div class="results-placeholder">
+                        <div class="placeholder-icon">🔬</div>
+                        <p>Upload an image and describe symptoms to start analysis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Agents Section -->
+    <section id="agents" class="agents-section">
+        <div class="section-header">
+            <span class="section-badge">Multi-Agent System</span>
+            <h2>4 Specialized AI Agents</h2>
+            <p>Each agent is optimized for a specific stage of the medical triage pipeline</p>
+        </div>
+
+        <div class="agents-grid">
+            <div class="agent-card" data-model="vision">
+                <div class="agent-header">
+                    <span class="agent-icon">👁️</span>
+                    <div>
+                        <h3>Vision Analyzer</h3>
+                        <span class="agent-model">mimo-v2.5</span>
+                    </div>
+                </div>
+                <p class="agent-desc">Multimodal image analysis using MiMo V2.5's vision capabilities. Identifies visible conditions, lesions, discoloration, swelling, and anatomical anomalies from uploaded photos.</p>
+                <div class="agent-features">
+                    <span class="feature-tag">Image Understanding</span>
+                    <span class="feature-tag">Lesion Detection</span>
+                    <span class="feature-tag">Color Analysis</span>
+                    <span class="feature-tag">Pattern Recognition</span>
+                </div>
+                <div class="agent-io">
+                    <div class="io-item">
+                        <span class="io-label">Input:</span>
+                        <span>Medical image + patient metadata</span>
+                    </div>
+                    <div class="io-item">
+                        <span class="io-label">Output:</span>
+                        <span>Visual findings, affected area, characteristics</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="agent-card" data-model="reasoning">
+                <div class="agent-header">
+                    <span class="agent-icon">🧠</span>
+                    <div>
+                        <h3>Diagnostic Reasoner</h3>
+                        <span class="agent-model">mimo-v2.5-pro</span>
+                    </div>
+                </div>
+                <p class="agent-desc">Deep reasoning engine that correlates visual findings with symptom descriptions, patient history, and demographic data to generate differential diagnoses with confidence scores.</p>
+                <div class="agent-features">
+                    <span class="feature-tag">Chain-of-Thought</span>
+                    <span class="feature-tag">Differential Dx</span>
+                    <span class="feature-tag">Risk Scoring</span>
+                    <span class="feature-tag">Evidence Correlation</span>
+                </div>
+                <div class="agent-io">
+                    <div class="io-item">
+                        <span class="io-label">Input:</span>
+                        <span>Vision findings + symptoms + history</span>
+                    </div>
+                    <div class="io-item">
+                        <span class="io-label">Output:</span>
+                        <span>Ranked diagnoses with confidence %</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="agent-card" data-model="triage">
+                <div class="agent-header">
+                    <span class="agent-icon">🏥</span>
+                    <div>
+                        <h3>Triage Router</h3>
+                        <span class="agent-model">mimo-v2.5-pro</span>
+                    </div>
+                </div>
+                <p class="agent-desc">Clinical triage engine that assigns urgency levels (Emergency/Urgent/Non-Urgent) and routes patients to the appropriate medical specialty with actionable recommendations.</p>
+                <div class="agent-features">
+                    <span class="feature-tag">Urgency Classification</span>
+                    <span class="feature-tag">Specialty Routing</span>
+                    <span class="feature-tag">Action Items</span>
+                    <span class="feature-tag">Red Flag Detection</span>
+                </div>
+                <div class="agent-io">
+                    <div class="io-item">
+                        <span class="io-label">Input:</span>
+                        <span>Diagnoses + severity indicators</span>
+                    </div>
+                    <div class="io-item">
+                        <span class="io-label">Output:</span>
+                        <span>Urgency level, specialty, next steps</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="agent-card" data-model="voice">
+                <div class="agent-header">
+                    <span class="agent-icon">🎙️</span>
+                    <div>
+                        <h3>Voice Briefing</h3>
+                        <span class="agent-model">mimo-v2.5-tts</span>
+                    </div>
+                </div>
+                <p class="agent-desc">Converts the complete triage report into a natural-sounding voice briefing. Supports multiple languages for accessible healthcare communication.</p>
+                <div class="agent-features">
+                    <span class="feature-tag">Text-to-Speech</span>
+                    <span class="feature-tag">Multi-Language</span>
+                    <span class="feature-tag">Natural Voice</span>
+                    <span class="feature-tag">Accessible</span>
+                </div>
+                <div class="agent-io">
+                    <div class="io-item">
+                        <span class="io-label">Input:</span>
+                        <span>Complete triage report text</span>
+                    </div>
+                    <div class="io-item">
+                        <span class="io-label">Output:</span>
+                        <span>MP3 voice briefing audio</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section id="architecture" class="arch-section">
+        <div class="section-header">
+            <span class="section-badge">System Design</span>
+            <h2>Architecture Overview</h2>
+            <p>End-to-end multi-agent pipeline powered by Xiaomi MiMo V2.5</p>
+        </div>
+
+        <div class="arch-diagram">
+            <div class="arch-layer">
+                <div class="layer-label">Input Layer</div>
+                <div class="arch-nodes">
+                    <div class="arch-node node-input">
+                        <span>📸</span>
+                        <span>Image Upload</span>
+                    </div>
+                    <div class="arch-node node-input">
+                        <span>📝</span>
+                        <span>Symptom Text</span>
+                    </div>
+                    <div class="arch-node node-input">
+                        <span>👤</span>
+                        <span>Patient Data</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="arch-arrow">▼</div>
+
+            <div class="arch-layer">
+                <div class="layer-label">Processing Layer — MiMo V2.5</div>
+                <div class="arch-nodes">
+                    <div class="arch-node node-process">
+                        <span>👁️</span>
+                        <span>Vision Agent</span>
+                        <span class="node-model">mimo-v2.5</span>
+                    </div>
+                    <div class="arch-node node-process">
+                        <span>🧠</span>
+                        <span>Reasoning Agent</span>
+                        <span class="node-model">mimo-v2.5-pro</span>
+                    </div>
+                    <div class="arch-node node-process">
+                        <span>🏥</span>
+                        <span>Triage Agent</span>
+                        <span class="node-model">mimo-v2.5-pro</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="arch-arrow">▼</div>
+
+            <div class="arch-layer">
+                <div class="layer-label">Output Layer</div>
+                <div class="arch-nodes">
+                    <div class="arch-node node-output">
+                        <span>📊</span>
+                        <span>Diagnosis Report</span>
+                    </div>
+                    <div class="arch-node node-output">
+                        <span>🚨</span>
+                        <span>Urgency Level</span>
+                    </div>
+                    <div class="arch-node node-output">
+                        <span>🎙️</span>
+                        <span>Voice Briefing</span>
+                        <span class="node-model">mimo-v2.5-tts</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="arch-arrow">▼</div>
+
+            <div class="arch-layer">
+                <div class="layer-label">Delivery Layer</div>
+                <div class="arch-nodes">
+                    <div class="arch-node node-deliver">
+                        <span>🌐</span>
+                        <span>Web Dashboard</span>
+                    </div>
+                    <div class="arch-node node-deliver">
+                        <span>📱</span>
+                        <span>Mobile API</span>
+                    </div>
+                    <div class="arch-node node-deliver">
+                        <span>🤖</span>
+                        <span>Telegram Bot</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tech Stack -->
+        <div class="tech-stack">
+            <h3>Technology Stack</h3>
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <span class="tech-icon">🧠</span>
+                    <span>Xiaomi MiMo V2.5</span>
+                    <span class="tech-role">AI Engine</span>
+                </div>
+                <div class="tech-item">
+                    <span class="tech-icon">👁️</span>
+                    <span>MiMo Vision</span>
+                    <span class="tech-role">Image Analysis</span>
+                </div>
+                <div class="tech-item">
+                    <span class="tech-icon">🎙️</span>
+                    <span>MiMo TTS</span>
+                    <span class="tech-role">Voice Synthesis</span>
+                </div>
+                <div class="tech-item">
+                    <span class="tech-icon">⚡</span>
+                    <span>Node.js / Express</span>
+                    <span class="tech-role">Backend API</span>
+                </div>
+                <div class="tech-item">
+                    <span class="tech-icon">🎨</span>
+                    <span>Vanilla JS + CSS3</span>
+                    <span class="tech-role">Frontend</span>
+                </div>
+                <div class="tech-item">
+                    <span class="tech-icon">🚀</span>
+                    <span>Vercel</span>
+                    <span class="tech-role">Deployment</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="logo-icon">🩺</span>
+                <span class="logo-text">MediScan<span class="accent">AI</span></span>
+            </div>
+            <p>AI-Powered Health Triage Assistant — Powered by Xiaomi MiMo V2.5</p>
+            <div class="footer-links">
+                <a href="https://platform.xiaomimimo.com" target="_blank">MiMo Platform</a>
+                <a href="https://aistudio.xiaomimimo.com" target="_blank">AI Studio</a>
+                <a href="https://github.com/takeairdrop/mediscan-ai" target="_blank">GitHub</a>
+            </div>
+            <div class="footer-disclaimer">
+                ⚠️ This is a research demo. Not a substitute for professional medical advice.
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
